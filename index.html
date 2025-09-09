@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather App</title>
+
+    <!-- Favicon (Weather Emoji Icon 🌤️ in Browser Tab) -->
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌤️</text></svg>">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="min-h-screen flex flex-col justify-between bg-gradient-to-r from-sky-400 to-indigo-500 text-gray-800">
+
+    <!-- Main Container -->
+    <div class="flex-grow flex items-center justify-center">
+        <div class="bg-white/90 backdrop-blur-md rounded-2xl shadow-xl p-8 w-full max-w-md text-center">
+            <h1 class="text-3xl font-bold text-indigo-600 mb-4">🌤️ Weather App</h1>
+            <p class="text-gray-600 mb-6">Get weather by your location or choose a city.</p>
+
+            <!-- Input + Button -->
+            <div class="flex gap-2 mb-4">
+                <input id="cityInput" type="text" placeholder="Enter city name"
+                    class="flex-1 px-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-indigo-400">
+                <button onclick="getWeatherByCity()"
+                    class="px-4 py-2 bg-indigo-500 text-white font-medium rounded-lg hover:bg-indigo-600 transition">
+                    Search
+                </button>
+            </div>
+
+            <!-- Quick Location Buttons -->
+            <div class="flex flex-wrap justify-center gap-2 mb-6">
+                <button onclick="getWeatherByQuickCity('New York')"
+                    class="px-3 py-1 bg-gray-200 rounded-lg hover:bg-indigo-500 hover:text-white transition">New York</button>
+                <button onclick="getWeatherByQuickCity('London')"
+                    class="px-3 py-1 bg-gray-200 rounded-lg hover:bg-indigo-500 hover:text-white transition">London</button>
+                <button onclick="getWeatherByQuickCity('Accra')"
+                    class="px-3 py-1 bg-gray-200 rounded-lg hover:bg-indigo-500 hover:text-white transition">Accra</button>
+                <button onclick="getWeatherByQuickCity('Toronto')"
+                    class="px-3 py-1 bg-gray-200 rounded-lg hover:bg-indigo-500 hover:text-white transition">Toronto</button>
+            </div>
+
+            <!-- Weather Result -->
+            <div id="weatherResult" class="space-y-3"></div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="backdrop-blur-md text-center py-4 mt-6 shadow-inner">
+        <p class="text-gray-700 text-sm">
+            © <span id="year"></span> Weather App | Built By Victor👨🏾‍💻
+        </p>
+    </footer>
+
+    <script>
+        const apiKey = "ae7145ab21f5310cb1b9b9bdc5450b3c"; // Replace with your OpenWeatherMap API key
+
+        // Fetch weather by city (from input)
+        function getWeatherByCity() {
+            const city = document.getElementById("cityInput").value.trim();
+            if (city) {
+                const url = `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}&units=metric`;
+                fetchWeather(url);
+            }
+        }
+
+        // Fetch weather by quick button city
+        function getWeatherByQuickCity(city) {
+            const url = `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}&units=metric`;
+            fetchWeather(url);
+        }
+
+        // Fetch weather by coordinates (geolocation)
+        function getWeatherByCoords(lat, lon) {
+            const url = `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&appid=${apiKey}&units=metric`;
+            fetchWeather(url);
+        }
+
+        // Fetch & display weather data
+        async function fetchWeather(url) {
+            try {
+                const response = await fetch(url);
+                if (!response.ok) throw new Error("Location not found ❌");
+                const data = await response.json();
+
+                document.getElementById("weatherResult").innerHTML = `
+          <div class="bg-gray-100 rounded-xl p-5 shadow-md">
+            <h2 class="text-2xl font-bold text-indigo-600">${data.name}, ${data.sys.country}</h2>
+            <p class="text-lg">🌡️ <span class="font-semibold">${data.main.temp}°C</span></p>
+            <p class="capitalize">☁️ ${data.weather[0].description}</p>
+            <p>💧 Humidity: <span class="font-semibold">${data.main.humidity}%</span></p>
+            <p>💨 Wind: <span class="font-semibold">${data.wind.speed} m/s</span></p>
+          </div>
+        `;
+            } catch (error) {
+                document.getElementById("weatherResult").innerHTML = `
+          <p class="text-red-600 font-medium">${error.message}</p>
+        `;
+            }
+        }
+
+        // Auto fetch user location on page load
+        window.onload = () => {
+            // Set footer year dynamically
+            document.getElementById("year").textContent = new Date().getFullYear();
+
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        getWeatherByCoords(position.coords.latitude, position.coords.longitude);
+                    },
+                    () => {
+                        document.getElementById("weatherResult").innerHTML = `
+              <p class="text-yellow-600 font-medium">⚠️ Location access denied. Please search or pick a city.</p>
+            `;
+                    }
+                );
+            }
+        };
+    </script>
+</body>
+
+</html>
